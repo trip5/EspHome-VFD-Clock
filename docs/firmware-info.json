@@ -1,7 +1,7 @@
 {
   "project": "EspHome-VFD-Clock",
   "version": "2026.12.05",
-  "build_date": "2026-12-05 20:35:44 UTC",
+  "build_date": "2026-12-05 23:11:31 UTC",
   "variants": [
   {
     "name": "Chinese - Home Assistant",
