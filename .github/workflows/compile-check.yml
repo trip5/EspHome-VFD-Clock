@@ -1,8 +1,8 @@
 name: Compile check
 
-# Compiles the four YAMLs against a chosen ESPHome (latest by default) on every push to main, on
-# pull requests, and weekly. If a run fails it opens a GitHub issue (or comments on the open one),
-# which is what sends the notification email.
+# Compiles every root-level configuration against a chosen ESPHome (latest by default) on every push
+# to main, on pull requests, and weekly. If a run fails it opens a GitHub issue (or comments on the
+# open one), which is what sends the notification email.
 #
 # The posix_tz component is not in this repository: it is a git source in the YAMLs, so what gets
 # compiled is the published component and not a copy that can drift.
@@ -14,14 +14,12 @@ on:
       - "*.yaml"
       - "language_filters/**"
       - "components/**"
-      - "yaml-derive.py"
       - ".github/workflows/compile-check.yml"
   pull_request:
     paths:
       - "*.yaml"
       - "language_filters/**"
       - "components/**"
-      - "yaml-derive.py"
       - ".github/workflows/compile-check.yml"
   schedule:
     - cron: "23 5 * * 1" # Mondays 05:23 UTC
@@ -41,33 +39,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  derived:
-    name: LGLV16 files match yaml-derive.py
+  discover:
+    name: Discover configurations
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      yamls: ${{ steps.list.outputs.yamls }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: Regenerate and compare
+      - name: List root-level configurations
+        id: list
         run: |
-          python yaml-derive.py EHVClock.yaml "LGLV16 Clock" EHVClock_LGLV16.yaml
-          python yaml-derive.py EHVClock-HA.yaml "LGLV16 Clock" EHVClock_LGLV16-HA.yaml
-          git diff --exit-code -- EHVClock_LGLV16.yaml EHVClock_LGLV16-HA.yaml
+          # Every firmware configuration is named *Clock*.yaml, so that is the inclusion rule:
+          # secrets.yaml, template.yaml (a Home Assistant package) and anything else at the root are
+          # skipped with no exclusion list to maintain.
+          YAMLS=$(ls -1 *Clock*.yaml 2>/dev/null | sed 's/\.yaml$//' \
+            | python -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          if [ -z "${YAMLS}" ] || [ "${YAMLS}" = "[]" ]; then
+            echo "::error ::No *Clock*.yaml files found at the repository root."
+            exit 1
+          fi
+          echo "yamls=${YAMLS}" >> "$GITHUB_OUTPUT"
+          echo "Configurations: ${YAMLS}"
 
   compile:
     name: ${{ matrix.yaml }}
+    needs: [ discover ]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        yaml:
-          - EHVClock
-          - EHVClock-HA
-          - EHVClock_LGLV16
-          - EHVClock_LGLV16-HA
+        yaml: ${{ fromJSON(needs.discover.outputs.yamls) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -134,7 +137,7 @@ jobs:
 
   report:
     name: Report failure
-    needs: [ derived, compile ]
+    needs: [ compile ]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -144,7 +147,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          DERIVED: ${{ needs.derived.result }}
           COMPILE: ${{ needs.compile.result }}
           REQUESTED_VERSION: ${{ github.event.inputs.esphome_version }}
         run: |
@@ -155,7 +157,6 @@ jobs:
 
           - ESPHome: \`${VERSION}\`
           - Trigger: \`${GITHUB_EVENT_NAME}\` on \`${GITHUB_REF_NAME}\`
-          - Derived-file job: \`${DERIVED}\`
           - Compile job: \`${COMPILE}\`
           - Run log: ${RUN_URL}
 
@@ -163,7 +164,8 @@ jobs:
 
           1. An ESPHome release removed or renamed an API that the YAML lambdas or \`components/vfd\` use.
           2. \`posix_tz\` changed and the pinned clock YAMLs have not caught up.
-          3. The LGLV16 files were edited by hand instead of regenerated with \`yaml-derive.py\`.
+          3. A YAML at the repository root is not an ESPHome configuration and needs adding to the
+             discovery exclusion list (\`secrets.yaml\` and \`template.yaml\` already are).
 
           Re-run this job manually with the \`esphome_version\` input to confirm which release broke it.
           EOF
