@@ -22,6 +22,8 @@
 #
 # python yaml-derive.py EHVClock.yaml "LGLV16 Clock" EHVClock_LGLV16.yaml
 # python yaml-derive.py EHVClock-HA.yaml "LGLV16 Clock" EHVClock_LGLV16-HA.yaml
+# python yaml-derive.py EHVClock_LGLV16.yaml "LGLV16_Speaker Clock" EHVClock_LGLV16_Speaker.yaml
+# python yaml-derive.py EHVClock_LGLV16-HA.yaml "LGLV16_Speaker Clock" EHVClock_LGLV16_Speaker-HA.yaml
 
 import sys
 import re

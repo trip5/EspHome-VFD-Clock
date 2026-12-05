@@ -180,6 +180,15 @@ Read more in the [Custom Component Driver](#custom-component-driver) section.
 
 Time can be synced to the Internet at configurable intervals between 1 - 24 hours, provided the wifi network is connected.
 
+### Alarms
+
+The clock can play alarms at configurable intervals. The LGLV16 Clock has a piezo speaker, so it can play a Nokia-style tune.
+
+The speaker squawks annoyingly when first booted (it's pin is inverted) so it is disabled in the main LGLV16 YAMLs.
+Use either [`EHVClock_LGLV16_Speaker.yaml`](EHVClock_LGLV16_Speaker.yaml) or [`EHVClock_LGLV16_Speaker-HA.yaml`](EHVClock_LGLV16_Speaker-HA.yaml) YAML to activate it.
+
+Please note the default YAML has 2 alarms available and 3 tunes.  See below for more information regarding the ([speaker](#speaker-notes) for some useful links) and how to play tunes.
+
 ---
 
 ## Non-HA Version
@@ -306,6 +315,10 @@ This example will send a message that will display for 3 seconds before revertin
 Unfortunately you are limited to what the display can actually display so you should probably test it out before adding it to an automation.
 This is related to the [Custom Component Driver](#custom-component-driver).
 
+![image](./images/EHVC_Home_Assistant_tune.png)
+
+This service is just for the LGLV16 Clock and other clocks with a piezo speaker.  See [notes](#speaker-notes) for more info about RTTTL music.
+
 ### Template Sensors
 
 This will allow the clock to display information screens, following a single interval of clock and date screens.  You can display all screens at once or one per interval.
@@ -367,10 +380,6 @@ It may also be necessary to erase the flash before re-flashing (this can fix man
 ```
 esptool.py -p PORT erase_flash
 ```
-
-### Speaker on LGL Studio V16
-
-There is a speaker on GPIO12.  Alarms may be implemented in a future update.
 
 ---
 
@@ -455,6 +464,7 @@ it.strftime(const char *format, ESPTime time) __attribute__((format(strftime, 2,
 
 | Date       | Release Notes    |
 | ---------- | ---------------- |
+| 2026.12.05 | LGLV16 Speaker versions added, [`posix_tz`](https://github.com/trip5/esphome-posix-tz) component fixes POSIX and NTP changeability ([aquarat](https://github.com/aquarat) nudged me to do it) |
 | 2026.04.11 | Non-HA versions: ehDP component updated, Weather component updated (retries) |
 | 2026.04.08 | Non-HA versions: ehDP fixed, both time zones changeable in UI, Auto Replacement = Alt. Time added, Weather Temperature options added, Time Zone Offset completely removed (which affects all files) |
 | 2026.04.01 | rx8025 component updated (no updates to ESPHome YAML) |
@@ -493,6 +503,25 @@ One of many Chinese Micropython programs here: https://www.eeworld.com.cn/RDesig
 Samsung 16... here?
 https://www.datasheetarchive.com/datasheet/17818001743f3ffd?type=P
 https://www.alldatasheet.com/datasheet-pdf/download/110463/SAMSUNG/16L102DA4.html
+
+### Speaker Notes
+
+If you plan to build your own and want a speaker, get a passive one like the KY-006.  Active ones are a pain to get working with ESPHome.
+
+About the Rtttl Buzzer: https://esphome.io/components/rtttl.html
+
+Some RTTTL tunes: https://picaxe.com/rtttl-ringtones-for-tune-command/
+
+Here is a good previewer: https://rtttl.com/tools/player
+
+ESPHome uses strict RTTTL parsing: '<note><octave>[dot]' so if your tune is being cut short, check the notes with dots and fix as follows:
+
+| Incorrect | Fix     | ... |
+| :-------: | :-----: | --- |
+| `a#.`     | `a#5.`  | octave omitted, read `o=?` at the front for the correct number to insert (this was `o=5`) |
+| `a.`      | `a5.`   | same |
+| `c.7`     | `c7.`   | dot on wrong side of octave |
+| `g#.6`    | `g#6.`  | same |
 
 ### RX8025 RTC
 
