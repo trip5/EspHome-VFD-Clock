@@ -515,32 +515,6 @@ text_sensor:
     entity_category: diagnostic
 
 sensor:
-  - platform: homeassistant
-    id: ha_latitude
-    entity_id: zone.home
-    attribute: latitude
-    internal: true
-    on_value:
-      then:
-        - lambda: |-
-            if (!std::isnan(x) && fabsf(x - id(latitude).state) > 0.00005f) {
-              auto call = id(latitude).make_call();
-              call.set_value(x);
-              call.perform();
-            }
-  - platform: homeassistant
-    id: ha_longitude
-    entity_id: zone.home
-    attribute: longitude
-    internal: true
-    on_value:
-      then:
-        - lambda: |-
-            if (!std::isnan(x) && fabsf(x - id(longitude).state) > 0.00005f) {
-              auto call = id(longitude).make_call();
-              call.set_value(x);
-              call.perform();
-            }
   - platform: wifi_signal
     name: "WiFi Signal Strength"
     id: wifisignal
@@ -563,6 +537,7 @@ sensor:
       id: weather_humidity
     update_timestamp:
       id: weather_update_timestamp
+      
 
 output:
   - platform: esp8266_pwm
