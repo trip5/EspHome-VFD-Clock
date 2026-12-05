@@ -464,7 +464,7 @@ it.strftime(const char *format, ESPTime time) __attribute__((format(strftime, 2,
 
 | Date       | Release Notes    |
 | ---------- | ---------------- |
-| 2026.12.05 | LGLV16 Speaker versions added, [`posix_tz`](https://github.com/trip5/esphome-posix-tz) component fixes POSIX and NTP changeability ([aquarat](https://github.com/aquarat) nudged me to do it) |
+| 2026.12.05 | LGLV16 Speaker versions added, [`posix_tz`](https://github.com/trip5/esphome-posix-tz) component fixes POSIX and NTP changeability - thanks, [aquarat](https://github.com/aquarat) for the nudge! |
 | 2026.04.11 | Non-HA versions: ehDP component updated, Weather component updated (retries) |
 | 2026.04.08 | Non-HA versions: ehDP fixed, both time zones changeable in UI, Auto Replacement = Alt. Time added, Weather Temperature options added, Time Zone Offset completely removed (which affects all files) |
 | 2026.04.01 | rx8025 component updated (no updates to ESPHome YAML) |
@@ -514,9 +514,9 @@ Some RTTTL tunes: https://picaxe.com/rtttl-ringtones-for-tune-command/
 
 Here is a good previewer: https://rtttl.com/tools/player
 
-ESPHome uses strict RTTTL parsing: '<note><octave>[dot]' so if your tune is being cut short, check the notes with dots and fix as follows:
+ESPHome uses strict RTTTL parsing: `<note><octave>[dot]` so if your tune is being cut short, check the notes with dots and fix as follows:
 
-| Incorrect | Fix     | ... |
+| Incorrect | Fix     | Why |
 | :-------: | :-----: | --- |
 | `a#.`     | `a#5.`  | octave omitted, read `o=?` at the front for the correct number to insert (this was `o=5`) |
 | `a.`      | `a5.`   | same |
