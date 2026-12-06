@@ -464,6 +464,7 @@ it.strftime(const char *format, ESPTime time) __attribute__((format(strftime, 2,
 
 | Date       | Release Notes    |
 | ---------- | ---------------- |
+| 2026.12.06 | Minor fixes to code |
 | 2026.12.05 | LGLV16 Speaker versions added, [`posix_tz`](https://github.com/trip5/esphome-posix-tz) component fixes POSIX and NTP changeability - thanks, [aquarat](https://github.com/aquarat) for the nudge! |
 | 2026.04.11 | Non-HA versions: ehDP component updated, Weather component updated (retries) |
 | 2026.04.08 | Non-HA versions: ehDP fixed, both time zones changeable in UI, Auto Replacement = Alt. Time added, Weather Temperature options added, Time Zone Offset completely removed (which affects all files) |

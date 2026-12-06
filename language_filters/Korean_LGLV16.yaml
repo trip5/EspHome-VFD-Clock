@@ -1,7 +1,7 @@
 substitutions:
 
   time_zone: "KST-9"
-  alt_time_zone: "KST-9"
+  time_zone_alt: "KST-9"
 
   # Replace characters: Unicode character:Fubata byte (character that already exists on the device: ASCII, decimal, hex, or binary in MSB-LSB order)
   replace: "" # still required, even if blank!!

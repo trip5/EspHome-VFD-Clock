@@ -1,7 +1,7 @@
 substitutions:
 
   time_zone: "EET-2EEST,M3.5.0/3,M10.5.0/4"
-  alt_time_zone: "EET-2EEST,M3.5.0/3,M10.5.0/4"
+  time_zone_alt: "EET-2EEST,M3.5.0/3,M10.5.0/4"
 
   # Replace characters: Unicode character:Fubata byte (character that already exists on the device: ASCII, decimal, hex, or binary in MSB-LSB order)
 

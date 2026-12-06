@@ -1,7 +1,7 @@
 substitutions:
 
   time_zone: "CET-1CEST,M3.5.0,M10.5.0/3"
-  alt_time_zone: "CET-1CEST,M3.5.0,M10.5.0/3"
+  time_zone_alt: "CET-1CEST,M3.5.0,M10.5.0/3"
 
   # Replace characters: Unicode character:Fubata byte (character that already exists on the device: ASCII, decimal, hex, or binary in MSB-LSB order)
 
