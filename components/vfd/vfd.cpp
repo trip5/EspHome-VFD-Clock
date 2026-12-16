@@ -5,6 +5,7 @@
 #include <string>
 #include <algorithm>
 #include <vector>
+#include <map>
 
 // Datasheet:
 // - https://en.sekorm.com/doc/3669013.html
